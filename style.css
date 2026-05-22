@@ -1,0 +1,236 @@
+/* Imports FiraCode Nerd Font directly from the master branch of ryanoasis/nerd-fonts */
+@font-face {
+    font-family: 'FiraCode Nerd Font';
+    src: url('https://cdn.jsdelivr.net/gh/ryanoasis/nerd-fonts@master/patched-fonts/FiraCode/Regular/FiraCodeNerdFont-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --bg-color: #09090b;       /* Zinc 950: Stark obsidian */
+    --surface-color: #18181b;  /* Zinc 900: Dark surface */
+    --border-color: #27272a;   /* Zinc 800: Subtle border */
+    
+    --text-primary: #f4f4f5;   /* Zinc 100: Soft white */
+    --text-muted: #71717a;     /* Zinc 500: Slate gray */
+    --text-dim: #3f3f46;       /* Zinc 600: Muted gray */
+
+    --accent-green: #22c55e;   /* Green 500: Active running */
+    --accent-red: #ef4444;     /* Red 500: Danger / Alarm */
+    --accent-amber: #f59e0b;   /* Amber 500: Warning / Paused */
+    
+    --font-mono: 'FiraCode Nerd Font', 'Fira Code', 'Courier New', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* App Container */
+.app-container {
+    width: 100%;
+    max-width: 500px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 400px;
+}
+
+/* Header & Mode Switcher */
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+.mode-btn {
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode-btn:hover {
+    color: var(--text-muted);
+}
+
+.mode-btn.active {
+    color: var(--text-primary);
+    position: relative;
+}
+
+.mode-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+    background-color: var(--text-primary);
+}
+
+.mode-separator {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+/* Main Display */
+.display-container {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    margin: 2.5rem 0;
+    user-select: none;
+    position: relative;
+}
+
+.time-display {
+    font-size: 5.5rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums; /* CRITICAL: prevents horizontal layout shift on number change */
+    transition: color 0.3s ease;
+}
+
+.ms-display {
+    font-size: 2rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 0.25rem;
+    width: 3.5rem;
+}
+
+/* Display States */
+.time-display.running {
+    color: var(--accent-green);
+}
+
+.time-display.paused {
+    color: var(--accent-amber);
+}
+
+.time-display.alarm {
+    color: var(--accent-red);
+    animation: flash 1s steps(2, start) infinite;
+}
+
+@keyframes flash {
+    to { visibility: hidden; }
+}
+
+/* Controls Section */
+.controls-container {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 3.5rem;
+    margin-top: 1.5rem;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.controls-container.hidden {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+}
+
+/* Buttons */
+.ctrl-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.ctrl-btn:hover {
+    color: var(--text-primary);
+}
+
+.ctrl-btn:active {
+    transform: scale(0.92);
+}
+
+.main-btn {
+    font-size: 1.75rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background-color: var(--surface-color);
+}
+
+.main-btn:hover {
+    border-color: var(--text-muted);
+    background-color: var(--border-color);
+}
+
+.adjust-btn {
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+}
+
+.adjust-btn:hover {
+    color: var(--text-muted);
+}
+
+/* Footer & Status */
+.app-footer {
+    margin-top: 3rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.status-msg {
+    color: var(--text-dim);
+    transition: color 0.3s ease;
+}
+
+.status-msg.running {
+    color: var(--accent-green);
+}
+
+.status-msg.paused {
+    color: var(--accent-amber);
+}
+
+.status-msg.alarm {
+    color: var(--accent-red);
+}

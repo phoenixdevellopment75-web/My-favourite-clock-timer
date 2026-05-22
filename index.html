@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stark Timer & Clock</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Mode Switcher -->
+        <header class="app-header">
+            <button id="btn-clock-mode" class="mode-btn active">CLOCK</button>
+            <span class="mode-separator">/</span>
+            <button id="btn-timer-mode" class="mode-btn">TIMER</button>
+        </header>
+
+        <!-- Main Display -->
+        <main class="display-container">
+            <div id="main-display" class="time-display">19:04:46</div>
+            <div id="ms-display" class="ms-display">.00</div>
+        </main>
+
+        <!-- Timer Controls (hidden in Clock Mode) -->
+        <section id="timer-controls" class="controls-container hidden">
+            <!-- Icon glyphs from FiraCode Nerd Font -->
+            <button id="btn-timer-adjust-down" class="ctrl-btn adjust-btn" aria-label="Decrease time">-1m</button>
+            <button id="btn-timer-toggle" class="ctrl-btn main-btn" aria-label="Start Timer">&#xf04b;</button> <!--  Play -->
+            <button id="btn-timer-reset" class="ctrl-btn main-btn" aria-label="Reset Timer">&#xf01e;</button> <!--  Reset -->
+            <button id="btn-timer-adjust-up" class="ctrl-btn adjust-btn" aria-label="Increase time">+1m</button>
+        </section>
+        
+        <!-- Subtle State Bar -->
+        <footer class="app-footer">
+            <span id="status-text" class="status-msg">SYSTEM: IDLE</span>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
