@@ -1,38 +1,179 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stark Timer & Clock</title>
+    <title>Stark Focus Clock & Timer — Minimalist Pomodoro & Clock</title>
+    <meta name="description" content="A precision minimalist clock, Pomodoro focus timer, and stopwatch with synthesized Web Audio soundscapes and zero external dependencies.">
+    <meta name="theme-color" content="#09090b">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Mode Switcher -->
+    <div class="app-wrapper">
+        <!-- Top Navigation Bar -->
         <header class="app-header">
-            <button id="btn-clock-mode" class="mode-btn active">CLOCK</button>
-            <span class="mode-separator">/</span>
-            <button id="btn-timer-mode" class="mode-btn">TIMER</button>
+            <div class="brand-group">
+                <span class="status-pulse" id="live-indicator"></span>
+                <span class="brand-title">STARK<span class="brand-accent">//CLOCK</span></span>
+            </div>
+
+            <!-- Mode Selector Switch -->
+            <nav class="mode-nav" aria-label="Clock modes">
+                <button id="btn-clock-mode" class="mode-tab active" data-mode="CLOCK" aria-pressed="true">
+                    <span>CLOCK</span>
+                </button>
+                <button id="btn-timer-mode" class="mode-tab" data-mode="TIMER" aria-pressed="false">
+                    <span>TIMER</span>
+                </button>
+                <button id="btn-stopwatch-mode" class="mode-tab" data-mode="STOPWATCH" aria-pressed="false">
+                    <span>STOPWATCH</span>
+                </button>
+            </nav>
+
+            <!-- Utility Controls (Theme, Ambient Sound, Fullscreen) -->
+            <div class="header-tools">
+                <button id="btn-ambient-sound" class="tool-btn" title="Toggle 8Hz Focus Drone (A)" aria-label="Toggle ambient focus sound">
+                    <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path id="audio-wave-path" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                    <span class="tool-label">FOCUS</span>
+                </button>
+
+                <button id="btn-theme-toggle" class="tool-btn" title="Toggle Light/Dark Theme (T)" aria-label="Toggle theme">
+                    <svg class="tool-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+
+                <button id="btn-fullscreen" class="tool-btn" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen mode">
+                    <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+            </div>
         </header>
 
-        <!-- Main Display -->
-        <main class="display-container">
-            <div id="main-display" class="time-display">19:04:46</div>
-            <div id="ms-display" class="ms-display">.00</div>
+        <!-- Main Display Card -->
+        <main class="display-card">
+            <!-- Dynamic Mode Header / Date / Session Tag -->
+            <div class="display-meta">
+                <span id="display-meta-text" class="meta-date">LOADING DATE...</span>
+                <span id="display-session-badge" class="session-badge">0 SESSIONS</span>
+            </div>
+
+            <!-- Central Numeric Stage -->
+            <div class="numeric-stage">
+                <!-- Circular Timer Arc (Active in Timer mode) -->
+                <div class="timer-ring-container hidden" id="timer-ring-wrap">
+                    <svg class="timer-ring-svg" viewBox="0 0 240 240">
+                        <circle class="ring-bg" cx="120" cy="120" r="108" />
+                        <circle id="timer-ring-bar" class="ring-bar" cx="120" cy="120" r="108" />
+                    </svg>
+                </div>
+
+                <!-- Main Time Digits -->
+                <div class="digits-wrapper">
+                    <span id="main-time-display" class="main-digits">12:00:00</span>
+                    <span id="ms-time-display" class="ms-digits">.00</span>
+                </div>
+            </div>
+
+            <!-- Timer Presets Row (Timer Mode Only) -->
+            <div id="timer-presets" class="presets-row hidden">
+                <button class="preset-chip active" data-mins="25" data-tag="FOCUS 25M">25m Focus</button>
+                <button class="preset-chip" data-mins="50" data-tag="DEEP WORK 50M">50m Deep</button>
+                <button class="preset-chip" data-mins="5" data-tag="SHORT BREAK 5M">5m Break</button>
+                <button class="preset-chip" data-mins="15" data-tag="LONG REST 15M">15m Rest</button>
+            </div>
+
+            <!-- Clock Format Row (Clock Mode Only) -->
+            <div id="clock-details" class="clock-details-row">
+                <span id="clock-tz-label" class="detail-tag">LOCAL TIME</span>
+                <button id="btn-format-toggle" class="format-btn" title="Toggle 12/24 Hour Format">24-HOUR</button>
+            </div>
+
+            <!-- Stopwatch Laps Drawer (Stopwatch Mode Only) -->
+            <div id="stopwatch-laps" class="laps-drawer hidden">
+                <div class="laps-header">
+                    <span>LAPS RECORDED</span>
+                    <button id="btn-clear-laps" class="clear-laps-btn">CLEAR</button>
+                </div>
+                <div class="laps-scroll-area">
+                    <table class="laps-table">
+                        <tbody id="laps-table-body">
+                            <!-- Injected by script.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Action Controls Bar -->
+            <div class="controls-bar">
+                <!-- Time Adjusters (Timer Mode) -->
+                <div id="adjust-group" class="adjust-group hidden">
+                    <button id="btn-adjust-down-5" class="adjust-btn" title="Decrease 5 minutes">-5m</button>
+                    <button id="btn-adjust-down-1" class="adjust-btn" title="Decrease 1 minute">-1m</button>
+                    <button id="btn-adjust-up-1" class="adjust-btn" title="Increase 1 minute">+1m</button>
+                    <button id="btn-adjust-up-5" class="adjust-btn" title="Increase 5 minutes">+5m</button>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="action-buttons-group">
+                    <!-- Lap Button (Stopwatch) -->
+                    <button id="btn-stopwatch-lap" class="ctrl-btn sub-action-btn hidden" title="Record Lap (L)">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                            <line x1="4" y1="22" x2="4" y2="15"/>
+                        </svg>
+                        <span>LAP</span>
+                    </button>
+
+                    <!-- Reset Button -->
+                    <button id="btn-action-reset" class="ctrl-btn sub-action-btn" title="Reset (R)">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"/>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        </svg>
+                        <span>RESET</span>
+                    </button>
+
+                    <!-- Toggle Start / Pause -->
+                    <button id="btn-action-toggle" class="ctrl-btn primary-action-btn" title="Start / Pause (Space)">
+                        <svg id="icon-toggle-play" class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <svg id="icon-toggle-pause" class="btn-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                        <span id="toggle-label-text">START</span>
+                    </button>
+                </div>
+            </div>
         </main>
 
-        <!-- Timer Controls (hidden in Clock Mode) -->
-        <section id="timer-controls" class="controls-container hidden">
-            <!-- Icon glyphs from FiraCode Nerd Font -->
-            <button id="btn-timer-adjust-down" class="ctrl-btn adjust-btn" aria-label="Decrease time">-1m</button>
-            <button id="btn-timer-toggle" class="ctrl-btn main-btn" aria-label="Start Timer">&#xf04b;</button> <!--  Play -->
-            <button id="btn-timer-reset" class="ctrl-btn main-btn" aria-label="Reset Timer">&#xf01e;</button> <!--  Reset -->
-            <button id="btn-timer-adjust-up" class="ctrl-btn adjust-btn" aria-label="Increase time">+1m</button>
-        </section>
-        
-        <!-- Subtle State Bar -->
+        <!-- Status & Keyboard Shortcuts Footer -->
         <footer class="app-footer">
-            <span id="status-text" class="status-msg">SYSTEM: IDLE</span>
+            <div class="status-box">
+                <span id="status-indicator-dot" class="status-dot"></span>
+                <span id="status-text-msg" class="status-text">SYSTEM // IDLE</span>
+            </div>
+            <div class="shortcuts-legend">
+                <span class="legend-chip"><kbd>Space</kbd> Play/Pause</span>
+                <span class="legend-chip"><kbd>R</kbd> Reset</span>
+                <span class="legend-chip"><kbd>M</kbd> Mode</span>
+                <span class="legend-chip"><kbd>F</kbd> Zen</span>
+            </div>
         </footer>
     </div>
 
